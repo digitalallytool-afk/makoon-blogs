@@ -47,7 +47,7 @@
                 <div class="article-topline">
                     <div class="detail-byline article-author-block">
                         <a class="article-author-link"
-                            href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}"
+                            href="{{ $post->author?->url() }}"
                             aria-label="View blogs by {{ $post->author->name ?? '' }}">
                             @if ($post->author && $post->author->image)
                                 <img src="{{ asset($post->author->image) }}" alt="{{ $post->author->name }}">
@@ -84,7 +84,7 @@
 
                     <div class="socialShare" aria-label="Share this blog post">
                         <a target="_blank"
-                            href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->fullUrl()) }}"
+                         href="https://www.facebook.com/makoonsplayschool/"
                             class="socialShare__link" data-social-share="Facebook" aria-label="Share to Facebook">
                             <span class="icon"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -93,7 +93,7 @@
                                 </svg></span>
                         </a>
                         <a target="_blank"
-                            href="https://twitter.com/intent/tweet?text={{ urlencode($post->title) }}&url={{ urlencode(request()->fullUrl()) }}"
+                            href="https://twitter.com/makoonsschool"
                             class="socialShare__link" data-social-share="Twitter" aria-label="Share to Twitter">
                             <span class="icon"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -102,7 +102,7 @@
                                 </svg></span>
                         </a>
                         <a target="_blank"
-                            href="http://www.linkedin.com/shareArticle?mini=true&url={{ urlencode(request()->fullUrl()) }}"
+                            href="https://www.linkedin.com/company/makoons-play-school/"
                             class="socialShare__link" data-social-share="LinkedIn" aria-label="Share on LinkedIn">
                             <span class="icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -112,7 +112,7 @@
                                 </svg></span>
                         </a>
                         <a target="_blank"
-                            href="https://www.pinterest.com/pin/create/button/?url={{ urlencode(request()->fullUrl()) }}&description={{ urlencode($post->title) }}"
+                            href="https://in.pinterest.com/Makoonsplayschool/"
                             class="socialShare__link" data-social-share="Pinterest" aria-label="Share to Pinterest">
                             <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 999.9 999.9"
                                     width="28" height="28">
@@ -275,7 +275,7 @@
                                             </path>
                                         </svg>{{ $tViewsStr }} views</span>
                                     <a class="post-author"
-                                        href="{{ route('author') }}?author={{ Str::slug($tPost->author->name ?? '') }}"
+                                        href="{{ $tPost->author?->url() }}"
                                         aria-label="View blogs by {{ $tPost->author->name ?? '' }}">
                                         @if ($tPost->author && $tPost->author->image)
                                             <img src="{{ asset($tPost->author->image) }}"

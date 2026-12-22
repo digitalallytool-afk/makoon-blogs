@@ -129,7 +129,7 @@
                                             </svg>{{ $viewsStr }} views</span>
 
                                         <a class="post-author"
-                                            href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}"
+                                            href="{{ $post->author?->url() }}"
                                             aria-label="View blogs by {{ $post->author->name ?? '' }}">
                                             @if ($post->author && $post->author->image)
                                                 <img src="{{ asset($post->author->image) }}"
@@ -260,10 +260,11 @@
                                 <h3><a href="{{ $articleUrl }}">{{ $post->title }}</a></h3>
                                 <div class="article-meta">
                                     <a class="post-author"
-                                        href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}"
+                                        href="{{ $post->author?->url() }}"
                                         aria-label="View blogs by {{ $post->author->name ?? '' }}">
                                         @if ($post->author && $post->author->image)
-                                            <img src="{{ $post->author->image }}" alt="{{ $post->author->name }}">
+                                            <img src="{{ asset($post->author->image) }}" alt="{{ $post->author->name }}">
+                                            
                                         @else
                                             <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2260%22%20fill%3D%22%23f9efe5%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2253%22%20r%3D%2228%22%20fill%3D%22%23b9794e%22/%3E%0A%20%20%3Cpath%20d%3D%22M31%2053c2-24%2016-35%2031-35%2018%200%2030%2014%2029%2036-11-11-21-11-32-10-12%201-20-2-28%209z%22%20fill%3D%22%232e1a12%22/%3E%0A%20%20%3Cpath%20d%3D%22M24%20114c6-24%2021-36%2036-36s30%2012%2036%2036%22%20fill%3D%22%23f5b42b%22/%3E%0A%20%20%3Cpath%20d%3D%22M38%2084c8%208%2036%208%2044%200%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2255%22%20r%3D%223%22%20fill%3D%22%232e1a12%22/%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%2255%22%20r%3D%223%22%20fill%3D%22%232e1a12%22/%3E%0A%20%20%3Cpath%20d%3D%22M52%2066c5%204%2011%204%2016%200%22%20stroke%3D%22%232e1a12%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%3Ctitle%3EIndian%20classroom%20educator%20avatar%3C/title%3E%0A%3C/svg%3E"
                                                 alt="">
@@ -371,7 +372,7 @@
                                         </svg>{{ $viewsStr }} views</span>
 
                                     <a class="post-author"
-                                        href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}"
+                                        href="{{ $post->author?->url() }}"
                                         aria-label="View blogs by {{ $post->author->name ?? '' }}">
                                         @if ($post->author && $post->author->image)
                                             <img src="{{ asset($post->author->image) }}"
@@ -441,7 +442,7 @@
                                 <div class="article-meta"
                                     style="margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(17,17,17,0.06);">
                                     <a class="post-author"
-                                        href="{{ route('author') }}?author={{ Str::slug($firstStory->author->name ?? '') }}&type=stories">
+                                        href="{{ $firstStory->author?->url('stories') }}">
                                         @if ($firstStory->author && $firstStory->author->image)
                                             <img src="{{ asset($firstStory->author->image) }}"
                                                 alt="{{ $firstStory->author->name }}">
@@ -492,7 +493,7 @@
                                     <div class="d-flex align-items-center justify-content-between"
                                         style="font-size: 11px; color: #777; border-top: 1px solid rgba(17,17,17,0.04); padding-top: 6px; margin-top: 4px;">
                                         <a class="d-flex align-items-center gap-1 text-dark"
-                                            href="{{ route('author') }}?author={{ Str::slug($story->author->name ?? '') }}&type=stories"
+                                            href="{{ $story->author?->url('stories') }}"
                                             style="font-weight: 600; text-decoration: none;">
                                             @if ($story->author && $story->author->image)
                                                 <img src="{{ asset($story->author->image) }}"

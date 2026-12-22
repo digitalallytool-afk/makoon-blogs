@@ -309,7 +309,10 @@ Route::get('/stories', [HomeController::class, 'stories'])->name('stories');
 Route::get('/printables', [HomeController::class, 'printables'])->name('printables');
 Route::get('/sessions', [HomeController::class, 'sessions'])->name('sessions');
 Route::get('/stories/{slug}', [HomeController::class, 'storyDetails'])->name('story.show');
-Route::get('/author', [HomeController::class, 'author'])->name('author');
+Route::get('/author', [HomeController::class, 'legacyAuthor'])->name('author');
+Route::get('/author/{slug}/{type?}', [HomeController::class, 'author'])
+    ->whereIn('type', ['stories'])
+    ->name('author.show');
 Route::get('/author-sana-kapoor', [HomeController::class, 'authorSana'])->name('author.sana');
 
 // Redirects for backward compatibility (articles to blogs)

@@ -72,7 +72,7 @@
                                     </span>
                                     <h3><a href="{{ $articleUrl }}">{{ $post->title }}</a></h3>
                                     <div class="article-meta">
-                                        <a class="post-author" href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}">
+                                        <a class="post-author" href="{{ $post->author?->url() }}">
                                             @if($post->author && $post->author->image)
                                                 <img src="{{ asset($post->author->image) }}" alt="{{ $post->author->name }}">
                                             @endif
@@ -133,7 +133,7 @@
                         <p style="margin-bottom: 1rem;">{{ $story->excerpt }}</p>
                       </div>
                       <div class="article-meta" style="margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(17,17,17,0.06);">
-                        <a class="post-author" href="{{ route('author') }}?author={{ Str::slug($story->author->name ?? '') }}&type=stories">
+                        <a class="post-author" href="{{ $story->author?->url('stories') }}">
                           @if($story->author && $story->author->image)
                             <img src="{{ asset($story->author->image) }}" alt="{{ $story->author->name }}">
                           @endif

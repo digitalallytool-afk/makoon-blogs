@@ -11,6 +11,7 @@ use App\Models\Story;
 use App\Models\StoryCategory;
 use App\Models\VideoSession;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -447,25 +448,37 @@ class HomeController extends Controller
         return view('frontend.pages.story-details', compact('story', 'trendingStories', 'storyCategories'));
     }
 
-    public function author(Request $request): View
+    /**
+     * Redirect old query-string author URLs (/author?author=x&type=stories) to the clean URL.
+     */
+    public function legacyAuthor(Request $request): RedirectResponse
     {
         $slug = $request->query('author');
-        $type = $request->query('type', 'blogs');
 
-        $author = null;
-        if ($slug) {
-            // authors table has no slug column — derive name from slug and match by name
-            $nameFromSlug = str_replace('-', ' ', $slug);
-            $author = Author::whereRaw('LOWER(name) = ?', [strtolower($nameFromSlug)])->first();
+        if (! $slug) {
+            $author = Author::first();
+            abort_unless($author, 404);
 
-            // fallback: partial match in case of slight differences
-            if (! $author) {
-                $author = Author::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower($nameFromSlug).'%'])->first();
-            }
+            return redirect()->to($author->url($request->query('type', 'blogs')), 301);
         }
 
+        return redirect()->route('author.show', [
+            'slug' => Str::slug($slug),
+            'type' => $request->query('type') === 'stories' ? 'stories' : null,
+        ], 301);
+    }
+
+    public function author(string $slug, ?string $type = null): View|RedirectResponse
+    {
+        $type ??= 'blogs';
+        $author = Author::all()->first(fn (Author $candidate) => $candidate->slug() === $slug);
+
         if (! $author) {
-            $author = Author::first();
+            // Near-miss slugs from old links: 301 to the author's one canonical URL instead of serving duplicates.
+            $author = Author::whereRaw('LOWER(name) LIKE ?', ['%'.strtolower(str_replace('-', ' ', $slug)).'%'])->first();
+            abort_unless($author, 404);
+
+            return redirect()->to($author->url($type), 301);
         }
 
         if ($type === 'stories') {

@@ -1,6 +1,7 @@
 @extends('frontend.layout.main')
 @section('title', ($author->name ?? 'Author') . ' | Makoons Author')
 @section('meta_description', 'Read all blogs written by ' . ($author->name ?? 'Author') . ' for Makoons Blogs.')
+@section('canonical_url', $author->url($type))
 @section('body_class', 'author-page')
 
 @section('content')
@@ -23,7 +24,7 @@
             <div>
               <span class="eyebrow">Author</span>
               <h1>{{ $author->name ?? 'Author' }}</h1>
-              <p>{{ $author->bio ?? 'Read all blogs from this Makoons author.' }}</p>
+              <p>{{ $author->description ?? 'Read all blogs from this Makoons author.' }}</p>
             </div>
           </div>
           <div class="author-stats" aria-label="Author statistics">

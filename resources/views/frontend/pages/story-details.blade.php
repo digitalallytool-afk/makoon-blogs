@@ -29,7 +29,7 @@
 
           <div class="article-topline">
             <div class="detail-byline article-author-block">
-              <a class="article-author-link" href="{{ route('author') }}?author={{ Str::slug($story->author->name ?? '') }}&type=stories" aria-label="View articles by {{ $story->author->name ?? '' }}">
+              <a class="article-author-link" href="{{ $story->author?->url('stories') }}" aria-label="View articles by {{ $story->author->name ?? '' }}">
                 @if($story->author && $story->author->image)
                   <img src="{{ asset($story->author->image) }}" alt="{{ $story->author->name }}">
                 @else
@@ -148,7 +148,7 @@
                   <p>{{ $tStory->excerpt }}</p>
                   <div class="card-bottom-meta">
                     <span class="view-count" aria-label="{{ $tViewsStr }} views"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5.25c5.15 0 8.6 4.1 9.72 5.65a1.88 1.88 0 0 1 0 2.2c-1.12 1.55-4.57 5.65-9.72 5.65s-8.6-4.1-9.72-5.65a1.88 1.88 0 0 1 0-2.2C3.4 9.35 6.85 5.25 12 5.25Zm0 1.5c-4.35 0-7.35 3.52-8.5 5.03a.38.38 0 0 0 0 .44c1.15 1.51 4.15 5.03 8.5 5.03s7.35-3.52 8.5-5.03a.38.38 0 0 0 0-.44C19.35 10.27 16.35 6.75 12 6.75Zm0 2.25a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"></path></svg>{{ $tViewsStr }} views</span>
-                    <a class="post-author" href="{{ route('author') }}?author={{ Str::slug($tStory->author->name ?? '') }}&type=stories" aria-label="View articles by {{ $tStory->author->name ?? '' }}">
+                    <a class="post-author" href="{{ $tStory->author?->url('stories') }}" aria-label="View articles by {{ $tStory->author->name ?? '' }}">
                       @if($tStory->author && $tStory->author->image)
                         <img src="{{ asset($tStory->author->image) }}" alt="{{ $tStory->author->name }}">
                       @endif

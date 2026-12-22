@@ -892,7 +892,7 @@ class AdminController extends Controller
     /**
      * Update the specified author in storage.
      */
-    public function updateAuthor(Request $request, Author $author): RedirectResponse
+    public function updateAuthor(Request $request, Author $author, SitemapService $sitemapService): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -919,13 +919,16 @@ class AdminController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
+        // A rename changes the author's sitemap URL
+        $sitemapService->generate();
+
         return redirect()->back()->with('success', 'Author updated successfully.');
     }
 
     /**
      * Remove the specified author from storage.
      */
-    public function destroyAuthor(Author $author): RedirectResponse
+    public function destroyAuthor(Author $author, SitemapService $sitemapService): RedirectResponse
     {
         $name = $author->name;
 
@@ -935,6 +938,7 @@ class AdminController extends Controller
         }
 
         $author->delete();
+        $sitemapService->generate();
 
         return redirect()->back()->with('success', "Author '{$name}' has been successfully deleted.");
     }

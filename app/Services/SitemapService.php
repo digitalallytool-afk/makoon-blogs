@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Author;
 use App\Models\Post;
 use App\Models\Printable;
 use App\Models\Story;
@@ -90,6 +91,26 @@ class SitemapService
         // Static Pages
         $xml .= $this->buildUrlEntry($baseUrl.'/about-us', now()->toAtomString(), 'monthly', '0.6');
         $xml .= $this->buildUrlEntry($baseUrl.'/author-sana-kapoor', now()->toAtomString(), 'monthly', '0.6');
+
+        // Author pages, only those with published content (empty pages shouldn't be indexed)
+        $authors = Author::query()
+            ->where(fn ($query) => $query
+                ->whereHas('posts', fn ($posts) => $posts->published())
+                ->orWhereHas('stories', fn ($stories) => $stories->published()))
+            ->withExists([
+                'posts as has_published_posts' => fn ($posts) => $posts->published(),
+                'stories as has_published_stories' => fn ($stories) => $stories->published(),
+            ])
+            ->get();
+
+        foreach ($authors as $author) {
+            if ($author->has_published_posts) {
+                $xml .= $this->buildUrlEntry($baseUrl.'/author/'.$author->slug(), $author->updated_at->toAtomString(), 'weekly', '0.6');
+            }
+            if ($author->has_published_stories) {
+                $xml .= $this->buildUrlEntry($baseUrl.'/author/'.$author->slug().'/stories', $author->updated_at->toAtomString(), 'weekly', '0.6');
+            }
+        }
 
         // Blog Posts
         foreach ($posts as $post) {

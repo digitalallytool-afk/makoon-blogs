@@ -81,7 +81,7 @@
                     <p style="margin-bottom: 1rem;">{{ $story->excerpt }}</p>
                   </div>
                   <div class="article-meta" style="margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(17,17,17,0.06);">
-                    <a class="post-author" href="{{ route('author') }}?author={{ Str::slug($story->author->name ?? '') }}&type=stories">
+                    <a class="post-author" href="{{ $story->author?->url('stories') }}">
                       @if($story->author && $story->author->image)
                         <img src="{{ asset($story->author->image) }}" alt="{{ $story->author->name }}">
                       @endif

@@ -12,9 +12,8 @@
                     <nav class="breadcrumb-row" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span>/</span><span>All
                             Blogs</span></nav>
                     <span class="eyebrow">Blog library</span>
-                    <h1>All blogs for preschool families</h1>
-                    <p>Browse practical reads by school life, family support, and at-home learning. Use filters to quickly
-                        find the blog post closest to the question you have today.</p>
+                    <h1>Explore Preschool, Parenting & Early Learning Blogs</h1>
+                    <p>Discover valuable information, tips, advice, insights, and more about preschool learning, child development, parenting, children’s activities, daycare, and preschool franchising.</p>
                 </div>
             </section>
 
@@ -101,7 +100,7 @@
                                     <span class="card-tag {{ $tagClass }}"><a href="{{ route('category.show', $subCategorySlug) }}">{{ $post->category->name ?? '' }}</a></span>
                                     <h3><a href="{{ $articleUrl }}">{{ $post->title }}</a></h3>
                                     <div class="article-meta">
-                                        <a class="post-author" href="{{ route('author') }}?author={{ Str::slug($post->author->name ?? '') }}">
+                                        <a class="post-author" href="{{ $post->author?->url() }}">
                                             @if($post->author && $post->author->image)
                                                 <img src="{{ asset($post->author->image) }}" alt="{{ $post->author->name }}">
                                             @endif
