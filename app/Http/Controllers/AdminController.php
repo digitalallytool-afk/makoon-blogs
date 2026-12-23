@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -533,8 +534,22 @@ class AdminController extends Controller
      */
     public function destroyCategory(Category $category): RedirectResponse
     {
+        if ($category->slug === 'uncategorized' && $category->posts()->exists()) {
+            return redirect()->back()->with('error', "'Uncategorized' holds posts from deleted categories, so it can't be deleted while it has posts.");
+        }
+
         $name = $category->name;
-        $category->delete();
+
+        // Never lose posts: move them to "Uncategorized" and lift subcategories one level up.
+        DB::transaction(function () use ($category) {
+            if ($category->posts()->exists()) {
+                $fallback = Category::firstOrCreate(['slug' => 'uncategorized'], ['name' => 'Uncategorized']);
+                $category->posts()->update(['category_id' => $fallback->id]);
+            }
+
+            $category->children()->update(['parent_id' => $category->parent_id]);
+            $category->delete();
+        });
 
         return redirect()->back()->with('success', "Category '{$name}' has been successfully deleted.");
     }
@@ -930,14 +945,30 @@ class AdminController extends Controller
      */
     public function destroyAuthor(Author $author, SitemapService $sitemapService): RedirectResponse
     {
+        $fallbackName = 'Makoons Team';
+
+        if ($author->name === $fallbackName && ($author->posts()->exists() || $author->stories()->exists())) {
+            return redirect()->back()->with('error', "'{$fallbackName}' holds posts from deleted authors, so it can't be deleted while it has posts or stories.");
+        }
+
         $name = $author->name;
 
-        // Delete image file if exists
+        // Never lose posts/stories: hand them to the fallback author before deleting.
+        DB::transaction(function () use ($author, $fallbackName) {
+            if ($author->posts()->exists() || $author->stories()->exists()) {
+                $fallback = Author::firstOrCreate(['name' => $fallbackName]);
+                $author->posts()->update(['author_id' => $fallback->id]);
+                $author->stories()->update(['author_id' => $fallback->id]);
+            }
+
+            $author->delete();
+        });
+
+        // Delete image file only once the author row is really gone
         if ($author->image && file_exists(public_path($author->image))) {
             @unlink(public_path($author->image));
         }
 
-        $author->delete();
         $sitemapService->generate();
 
         return redirect()->back()->with('success', "Author '{$name}' has been successfully deleted.");
@@ -1021,8 +1052,21 @@ class AdminController extends Controller
      */
     public function destroyStoryCategory(StoryCategory $storyCategory): RedirectResponse
     {
+        if ($storyCategory->slug === 'uncategorized' && $storyCategory->stories()->exists()) {
+            return redirect()->back()->with('error', "'Uncategorized' holds stories from deleted categories, so it can't be deleted while it has stories.");
+        }
+
         $name = $storyCategory->name;
-        $storyCategory->delete();
+
+        // Never lose stories: move them to "Uncategorized" before deleting.
+        DB::transaction(function () use ($storyCategory) {
+            if ($storyCategory->stories()->exists()) {
+                $fallback = StoryCategory::firstOrCreate(['slug' => 'uncategorized'], ['name' => 'Uncategorized']);
+                $storyCategory->stories()->update(['story_category_id' => $fallback->id]);
+            }
+
+            $storyCategory->delete();
+        });
 
         return redirect()->back()->with('success', "Story Category '{$name}' has been successfully deleted.");
     }

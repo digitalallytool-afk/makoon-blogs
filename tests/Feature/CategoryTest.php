@@ -2,8 +2,6 @@
 
 use App\Models\Category;
 use App\Models\User;
-use App\Models\Role;
-use App\Models\Permission;
 
 beforeEach(function () {
     // Run the roles and permissions seeder
@@ -133,12 +131,12 @@ test('cannot set a category as its own parent', function () {
 
     $response->assertRedirect();
     $response->assertSessionHas('error');
-    
+
     $category = $category->fresh();
     expect($category->parent_id)->toBeNull();
 });
 
-test('can delete a category and verify cascade delete of subcategories', function () {
+test('deleting a parent category keeps its subcategories by moving them up a level', function () {
     $superAdmin = User::where('email', 'admin@example.com')->first();
 
     $parent = Category::create([
@@ -152,11 +150,10 @@ test('can delete a category and verify cascade delete of subcategories', functio
         'parent_id' => $parent->id,
     ]);
 
-    // Delete parent category
     $response = $this->actingAs($superAdmin)->delete(route('categories.destroy', $parent->id));
     $response->assertRedirect();
     $response->assertSessionHas('success');
 
     $this->assertDatabaseMissing('categories', ['id' => $parent->id]);
-    $this->assertDatabaseMissing('categories', ['id' => $child->id]); // should be deleted by cascade foreign key
+    $this->assertDatabaseHas('categories', ['id' => $child->id, 'parent_id' => null]);
 });
